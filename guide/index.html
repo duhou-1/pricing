@@ -63,7 +63,7 @@
         </tr>
         <tr>
           <td class="mono">private/data.plain.json</td>
-          <td>你的私人数据明文：任务、课程、记录。<strong>不会提交</strong></td>
+          <td>你的私人数据明文：任务、常用入口、记录。<strong>不会提交</strong></td>
           <td><span class="pill done">常改</span></td>
         </tr>
         <tr>
@@ -117,8 +117,7 @@
 
   <!-- ============ 三个最常做的操作 ============ -->
   <section>
-    <h2>三个最常做的操作</h2>
-
+    <h2>四个最常做的操作</h2>
     <h3 style="margin-top:20px">① 让首页会回答一个新问题</h3>
     <p style="font-size:15px">打开 <span class="mono">content/public.json</span>，在 <span class="mono">"qa"</span> 数组里加一条：</p>
     <div class="note mono" style="white-space:pre-wrap; font-size:13px">{
@@ -147,6 +146,50 @@
       下面那个 <span class="mono">html[data-theme="dark"] { ... }</span> 是深色模式。
       改 <span class="mono">--accent</span> 一个值，主色就全站变了。
       <strong>注意颜色必须两处一起改</strong>，不然深色模式下会很怪。
+    </p>
+
+    <h3 style="margin-top:26px">④ 加一个常用入口</h3>
+    <p style="font-size:15px">
+      打开 <span class="mono">private/data.plain.json</span>，在 <span class="mono">"links"</span> 数组里加一条：
+    </p>
+    <div class="note mono" style="white-space:pre-wrap; font-size:13px">{
+  "name": "入口名字",
+  "desc": "一句话说明它是干什么的",
+  "url": "https://example.com"
+}</div>
+    <p style="font-size:15px">改完同样要重新加密才会生效。</p>
+  </section>
+
+  <!-- ============ 关于首页那个「AI」 ============ -->
+  <section>
+    <h2>首页那个问答，到底是什么</h2>
+    <p style="font-size:15px">
+      它<strong>不是真 AI</strong>，是一个按关键词查表的本地小程序：答案全写在
+      <span class="mono">content/public.json</span> 里，访客的问题里出现触发词就命中，一条都没命中就老实说答不上来。
+      好处是不联网、不花钱、不会瞎编、碰不到你的隐私；坏处是只会你写进去的那几条。
+    </p>
+    <p style="font-size:15px">所以「训练」它，就是往 <span class="mono">qa</span> 里加条目。三条实用建议：</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>触发词写具体</h3>
+        <p>写「怎么联系」比写「联系」安全——后者连「联系不上你怎么办」也会命中。触发词越宽，越容易乱回答。</p>
+      </div>
+      <div class="card">
+        <h3>一条只管一件事</h3>
+        <p>把不同话题拆成不同条目。混在一条里，访客问 A 你却答了 B 和 C。</p>
+      </div>
+      <div class="card">
+        <h3>答不上来是好事</h3>
+        <p>宁可说不知道，也别让它猜。猜错比不答更毁信任。</p>
+      </div>
+      <div class="card">
+        <h3>想让匹配更聪明</h3>
+        <p>匹配规则在 <span class="mono">assets/site.js</span> 的 <span class="mono">answer()</span> 函数里，现在是「命中一个触发词加 1 分，分最高的胜出」。可以改成按词长加权。</p>
+      </div>
+    </div>
+    <p style="font-size:15px; margin-top:16px">
+      想换成<strong>真的大模型</strong>：需要后端服务器 + API 密钥（密钥不能放在前端，否则别人一打开源码就能白嫖你的额度）。
+      这就是另一件事了——而且和「网站自己记忆」是同一个前提：得先有后端。
     </p>
   </section>
 

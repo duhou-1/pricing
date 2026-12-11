@@ -52,7 +52,11 @@ html[data-theme="dark"] {
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+  background: var(--bg);   /* 兜底色。首页的 body 是透明的，靠这层出浅色/深色底 */
+}
 
 body {
   background: var(--bg);
@@ -200,6 +204,11 @@ td.num, th.num { text-align: right; font-family: var(--mono); }
 /* =========================================================
    首页：居中一个对话框
    ✅ 颜色改上面的 :root 变量即可；⛔ 布局类名别乱改
+
+   【关于「透明背景」】
+   body.home 的背景是 transparent（真正透明）。浏览器直接打开时，你看到的那层浅色来自
+   下面 html 的 --bg 兜底色；如果你把这个页面嵌进 iframe 或别的容器里，它就是透的。
+   想换成自己的背景图：把图片放到 assets/ 目录，然后取消下面 .home-bg 那段的注释。
    ========================================================= */
 
 .wrap.wide { max-width: 980px; }
@@ -208,10 +217,27 @@ body.home {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background: transparent;          /* ✅ 页面本身透明 */
+  position: relative;
+}
+
+/* 背景光晕层：只是装饰。不想看到它，把下面这段整段删掉即可 */
+body.home::before {
+  content: "";
+  position: fixed; inset: 0; z-index: -1;
   background:
     radial-gradient(900px 420px at 50% -8%, var(--accent-soft), transparent 70%),
-    var(--bg);
+    radial-gradient(700px 500px at 100% 100%, color-mix(in srgb, var(--accent-soft) 55%, transparent), transparent 70%);
+  pointer-events: none;
 }
+
+/* ✅ 想用自己的背景图：把图片命名成 bg.jpg 放进 assets/，再取消这段注释
+body.home::before {
+  background:
+    linear-gradient(color-mix(in srgb, var(--bg) 72%, transparent), color-mix(in srgb, var(--bg) 72%, transparent)),
+    url("bg.jpg") center / cover no-repeat;
+}
+*/
 
 .stage {
   flex: 1;
@@ -230,9 +256,13 @@ body.home {
 .tagline { margin-top: 10px; color: var(--fg-muted); font-size: 15px; }
 
 /* ---------- 对话框 ---------- */
+/* ✅ 半透明毛玻璃：--glass 是卡片的不透明度，想更透就把它调小（0~1 之间） */
 .chat {
-  background: var(--surface);
-  border: 1px solid var(--line);
+  --glass: .72;
+  background: color-mix(in srgb, var(--surface) calc(var(--glass) * 100%), transparent);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
   border-radius: 16px;
   padding: 18px 18px 14px;
   box-shadow: 0 10px 40px -18px rgba(0, 0, 0, .18);

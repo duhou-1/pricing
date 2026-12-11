@@ -2,7 +2,7 @@
    私人后台的逻辑
    1. 读密文 private/data.enc.json
    2. 用你输入的密码在浏览器里派生密钥、解密（WebCrypto，全程不联网）
-   3. 渲染进度 / 学业 / 日志
+   3. 渲染进度 / 常用入口 / 日志
    4. 勾选状态存 localStorage，可导出成明文 JSON 再加密提交
    ========================================================= */
 
@@ -165,41 +165,25 @@ function render() {
     $('projects').appendChild(card);
   });
 
-  // 课程
-  const courses = DATA.courses || [];
-  if (courses.length) {
-    const tbl = h('table', {},
-      h('thead', {}, h('tr', {},
-        h('th', {}, '课程'), h('th', { class: 'num' }, '学分'),
-        h('th', { class: 'num' }, '成绩'), h('th', {}, '状态'))),
-      h('tbody', {}, courses.map(c => h('tr', {},
-        h('td', {}, c.name),
-        h('td', { class: 'num' }, c.credit ?? '—'),
-        h('td', { class: 'num' }, c.score === null || c.score === undefined ? '—' : c.score),
-        h('td', {}, c.status || '')
-      )))
-    );
-    $('courses').appendChild(tbl);
+  // 常用入口
+  $('links').innerHTML = '';
+  var links = DATA.links || [];
+  if (!links.length) {
+    $('links').appendChild(h('div', { class: 'empty' }, '还没有入口'));
   } else {
-    $('courses').appendChild(h('div', { class: 'empty' }, '还没填课程'));
-  }
-
-  // 考试倒计时
-  const exams = DATA.exams || [];
-  $('exams').innerHTML = '';
-  if (!exams.length) {
-    $('exams').appendChild(h('div', { class: 'empty' }, '没有要考的'));
-  } else {
-    exams.forEach(e => {
-      const days = Math.ceil((new Date(e.date) - new Date()) / 86400000);
-      const txt = days > 0 ? '还有 ' + days + ' 天' : (days === 0 ? '就是今天' : '已过 ' + (-days) + ' 天');
-      $('exams').appendChild(h('div', { class: 'card', style: 'margin-bottom:10px' },
-        h('div', { style: 'display:flex; justify-content:space-between; align-items:baseline; gap:10px' },
-          h('h3', {}, e.name),
-          h('span', { class: days <= 7 ? 'mono up' : 'mono', style: 'font-size:14px' }, txt)
-        ),
-        h('div', { class: 'meta' }, e.date)
-      ));
+    links.forEach(function (lk) {
+      var a = h('a', {
+        class: 'card',
+        href: lk.url,
+        target: '_blank',
+        rel: 'noopener',
+        style: 'display:block; border-bottom:1px solid var(--line)'
+      },
+        h('h3', {}, lk.name),
+        h('p', {}, lk.desc || ''),
+        h('div', { class: 'meta' }, lk.url)
+      );
+      $('links').appendChild(a);
     });
   }
 

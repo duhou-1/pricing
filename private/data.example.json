@@ -195,18 +195,11 @@
       ]
     }
   ],
-  "courses": [
+  "links": [
     {
-      "name": "【课程名】",
-      "credit": 3,
-      "score": null,
-      "status": "在学"
-    }
-  ],
-  "exams": [
-    {
-      "name": "【期末考试】",
-      "date": "2027-01-10"
+      "name": "【入口名称】",
+      "desc": "【这个入口是干什么的】",
+      "url": "https://example.com"
     }
   ],
   "rules": [

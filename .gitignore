@@ -7,3 +7,6 @@ private/data.plain.json
 node_modules/
 .DS_Store
 Thumbs.db
+
+# 临时备份
+private/data.enc.json.user
