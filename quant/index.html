@@ -3,15 +3,20 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>量化回测 · duhou.xyz</title>
+<title>量化 · 独后的洞府</title>
 <meta name="description" content="自己写的策略回测框架：数据 → 策略 → 撮合 → 统计。">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 
+<!--
+  量化页的「骨架」。文字和回测结果都在 content/quant.json 里，改那个文件就行。
+  ⚠️ id="why" / "pipeline" / "runs" / "principles" 不要改，下面的脚本靠它们找元素。
+-->
+
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/">duhou<span>.xyz</span></a>
+    <a class="brand" href="/">独后<span>的洞府</span></a>
     <nav class="topnav">
       <a href="/">首页</a>
       <a href="/quant/" class="on">量化</a>
@@ -57,7 +62,7 @@
 
 <footer>
   <div class="wrap">
-    <span>© <span id="year"></span> duhou.xyz</span>
+    <span>© <span id="year"></span> 独后的洞府</span>
     <span><a href="/">← 回首页</a> · <a href="/private/">私人后台</a></span>
   </div>
 </footer>

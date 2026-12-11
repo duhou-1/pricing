@@ -6,6 +6,12 @@
    4. 勾选状态存 localStorage，可导出成明文 JSON 再加密提交
    ========================================================= */
 
+/* =========================================================
+   private/app.js —— 私人后台的逻辑
+   ⛔ 不要动：派生密钥 / 解密 / 勾选状态 / 导出 那几段，改错了数据解不开
+   ✅ 可以改：render() 里各个板块的渲染顺序和样式（但 id 要和 index.html 对上）
+   ========================================================= */
+
 /* ---------- base64 <-> 字节 ---------- */
 function b64ToBytes(b64) {
   const bin = atob(b64);
@@ -97,9 +103,67 @@ function render() {
   $('focus').innerHTML = '';
   (DATA.focus || []).forEach(f => $('focus').appendChild(h('li', { style: 'margin:6px 0' }, f)));
 
-  // 三条主线
+  // 关于我
+  var p = DATA.profile || {};
+  $('profile').innerHTML = '';
+  $('profile').appendChild(h('p', { style: 'font-size:15px; max-width:640px' }, p.intro || ''));
+  var rows = [
+    ['网名', p.name], ['本名', p.realName], ['学校', p.school],
+    ['城市', p.city], ['邮箱', p.email], ['GitHub', p.github]
+  ].filter(function (r) { return r[1]; });
+  var info = h('div', { class: 'grid', style: 'margin-top:16px' });
+  rows.forEach(function (r) {
+    info.appendChild(h('div', {},
+      h('div', { class: 'muted' }, r[0]),
+      h('div', { style: 'font-size:15px; margin-top:2px' }, r[1])
+    ));
+  });
+  $('profile').appendChild(info);
+
+  // 学习进度
   $('tracks').innerHTML = '';
   (DATA.tracks || []).forEach(t => $('tracks').appendChild(renderTrack(t)));
+
+  // 三条主线（概述）
+  var ST = { done: '已完成', wip: '进行中', todo: '计划中' };
+  $('directions').innerHTML = '';
+  (DATA.directions || []).forEach(function (d) {
+    $('directions').appendChild(h('div', { class: 'track' },
+      h('div', { class: 'no' }, d.no || ''),
+      h('div', { class: 'body' },
+        h('div', {},
+          h('h3', { style: 'display:inline' }, d.title), ' ',
+          h('span', { class: 'pill ' + (d.status || '') }, ST[d.status] || d.status || '')
+        ),
+        h('p', {}, d.desc)
+      )
+    ));
+  });
+
+  $('nowList').innerHTML = '';
+  (DATA.nowList || []).forEach(function (item) {
+    $('nowList').appendChild(h('li', { style: 'margin:4px 0' }, item));
+  });
+
+  // 项目
+  $('projects').innerHTML = '';
+  (DATA.projects || []).forEach(function (proj) {
+    var card = h('div', { class: 'card' },
+      h('div', { style: 'display:flex; justify-content:space-between; gap:10px; align-items:baseline' },
+        h('h3', {}, proj.name),
+        h('span', { class: 'pill ' + (proj.status || '') }, ST[proj.status] || proj.status || '')
+      ),
+      h('p', {}, proj.desc),
+      h('div', { class: 'meta' }, (proj.tech || []).join(' · '))
+    );
+    if (proj.url) {
+      card.style.cursor = 'pointer';
+      card.addEventListener('click', function () {
+        window.open(proj.url, proj.url.indexOf('http') === 0 ? '_blank' : '_self');
+      });
+    }
+    $('projects').appendChild(card);
+  });
 
   // 课程
   const courses = DATA.courses || [];

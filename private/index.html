@@ -3,15 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>私人后台 · duhou.xyz</title>
+<title>洞府 · 独后的洞府</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
 
+<!--
+  ⛔ 这个文件是私人后台的「骨架」，基本别动。
+  改内容 → 改 private/data.plain.json，然后跑 node tools/lock.js
+  改板块顺序 → 挪动下面各个 <section> 的位置即可
+  ⚠️ id="xxx" 不要改，app.js 靠它们找元素
+-->
+
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/">duhou<span>.xyz</span></a>
+    <a class="brand" href="/">独后<span>的洞府</span></a>
     <nav class="topnav">
       <a href="/">首页</a>
       <a href="/quant/">量化</a>
@@ -50,9 +57,30 @@
       <ul id="focus" style="margin-top:14px; padding-left:20px; color:var(--fg-muted)"></ul>
     </section>
 
+    <!-- ============ 关于我（从首页移进来的隐私信息） ============ -->
+    <section>
+      <h2>关于我</h2>
+      <div id="profile"></div>
+    </section>
+
+    <!-- ============ 学习进度 ============ -->
     <section>
       <h2>进度</h2>
       <div id="tracks"></div>
+    </section>
+
+    <!-- ============ 三条主线 ============ -->
+    <section>
+      <h2>三条主线</h2>
+      <div id="directions"></div>
+      <h3 style="margin-top:26px">最近在推进</h3>
+      <ul id="nowList" style="margin-top:10px; padding-left:18px; color:var(--fg-muted); font-size:15px"></ul>
+    </section>
+
+    <!-- ============ 项目 ============ -->
+    <section>
+      <h2>项目</h2>
+      <div class="grid" id="projects"></div>
     </section>
 
     <section>

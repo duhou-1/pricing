@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>怎么改这个站 · 独后的洞府</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/">独后<span>的洞府</span></a>
+    <nav class="topnav">
+      <a href="/">首页</a>
+      <a href="/quant/">量化</a>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" style="padding:48px 0 32px">
+    <span class="tag">GUIDE</span>
+    <h1 style="font-size:26px">怎么改这个站</h1>
+    <p class="lead sub">
+      这个站没有框架、没有构建工具，就是一堆 HTML / CSS / JS / JSON 文件。
+      你改完文件、提交、推送，网站就变了。这一页告诉你每个文件是干什么的、哪些能改、哪些别碰。
+    </p>
+  </section>
+
+  <!-- ============ 文件在哪 ============ -->
+  <section>
+    <h2>所有文件在哪</h2>
+    <p style="font-size:15px">
+      网站的源文件在你电脑这个文件夹里（用 VS Code 之类的编辑器打开它）：
+    </p>
+    <div class="note mono" style="word-break:break-all">
+      C:\Users\dhhou\WorkBuddy\2026-12-11-14-04-07\site\
+    </div>
+    <p style="font-size:15px">它同时也是一个 git 仓库，远程地址是 <span class="mono">github.com/duhou-1/pricing</span>。</p>
+  </section>
+
+  <!-- ============ 文件清单 ============ -->
+  <section>
+    <h2>每个文件是干什么的</h2>
+    <table>
+      <thead>
+        <tr><th>文件</th><th>作用</th><th>能改吗</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono">content/public.json</td>
+          <td>首页问答的知识库。访客能问出什么答案，全看它</td>
+          <td><span class="pill done">常改</span></td>
+        </tr>
+        <tr>
+          <td class="mono">content/quant.json</td>
+          <td>量化页的文字和回测结果</td>
+          <td><span class="pill done">常改</span></td>
+        </tr>
+        <tr>
+          <td class="mono">private/data.plain.json</td>
+          <td>你的私人数据明文：任务、课程、记录。<strong>不会提交</strong></td>
+          <td><span class="pill done">常改</span></td>
+        </tr>
+        <tr>
+          <td class="mono">assets/style.css</td>
+          <td>全站样式。最上面那几行 <span class="mono">:root</span> 是全站颜色</td>
+          <td><span class="pill done">改颜色</span></td>
+        </tr>
+        <tr>
+          <td class="mono">index.html</td>
+          <td>首页的结构（只有一个对话框）</td>
+          <td><span class="pill wip">小心</span></td>
+        </tr>
+        <tr>
+          <td class="mono">quant/index.html</td>
+          <td>量化页的结构</td>
+          <td><span class="pill wip">小心</span></td>
+        </tr>
+        <tr>
+          <td class="mono">private/index.html</td>
+          <td>私人后台的结构（各个板块的顺序在这里）</td>
+          <td><span class="pill wip">小心</span></td>
+        </tr>
+        <tr>
+          <td class="mono">assets/site.js</td>
+          <td>首页问答的逻辑</td>
+          <td><span class="pill">别动</span></td>
+        </tr>
+        <tr>
+          <td class="mono">private/app.js</td>
+          <td>私人后台的逻辑（解密、渲染、导出）</td>
+          <td><span class="pill">别动</span></td>
+        </tr>
+        <tr>
+          <td class="mono">tools/lock.js</td>
+          <td>加密脚本</td>
+          <td><span class="pill">别动</span></td>
+        </tr>
+        <tr>
+          <td class="mono">private/data.enc.json</td>
+          <td>加密后的私人数据，由脚本生成</td>
+          <td><span class="pill">别手改</span></td>
+        </tr>
+        <tr>
+          <td class="mono">CNAME</td>
+          <td>写着 <span class="mono">duhou.xyz</span>，改了这个域名就废了</td>
+          <td><span class="pill">别动</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- ============ 三个最常做的操作 ============ -->
+  <section>
+    <h2>三个最常做的操作</h2>
+
+    <h3 style="margin-top:20px">① 让首页会回答一个新问题</h3>
+    <p style="font-size:15px">打开 <span class="mono">content/public.json</span>，在 <span class="mono">"qa"</span> 数组里加一条：</p>
+    <div class="note mono" style="white-space:pre-wrap; font-size:13px">{
+  "keys": ["关键词1", "关键词2", "关键词3"],
+  "answer": "访客会看到的回答"
+}</div>
+    <p style="font-size:15px">
+      <span class="mono">keys</span> 是触发词：访客的问题里只要<strong>出现其中任意一个</strong>，就会匹配到这条。
+      触发词写得越具体越好，写太宽会乱匹配（比如把「独后」当触发词，那问什么都会命中）。
+    </p>
+
+    <h3 style="margin-top:26px">② 加一条学习任务</h3>
+    <p style="font-size:15px">
+      打开 <span class="mono">private/data.plain.json</span>，找到 <span class="mono">tracks</span> → 对应主线的
+      <span class="mono">stages</span> → 在 <span class="mono">tasks</span> 里加一行：
+    </p>
+    <div class="note mono" style="white-space:pre-wrap; font-size:13px">{ "t": "任务内容", "done": false }</div>
+    <p style="font-size:15px">
+      <span class="mono">done</span> 填 <span class="mono">false</span> 是未完成，<span class="mono">true</span> 是已完成。
+      改完<strong>必须重新加密</strong>（见下一节），否则网站上不会变。
+    </p>
+
+    <h3 style="margin-top:26px">③ 改全站颜色</h3>
+    <p style="font-size:15px">
+      打开 <span class="mono">assets/style.css</span>，最上面的 <span class="mono">:root { ... }</span> 就是浅色模式的全部颜色，
+      下面那个 <span class="mono">html[data-theme="dark"] { ... }</span> 是深色模式。
+      改 <span class="mono">--accent</span> 一个值，主色就全站变了。
+      <strong>注意颜色必须两处一起改</strong>，不然深色模式下会很怪。
+    </p>
+  </section>
+
+  <!-- ============ 改完怎么发布 ============ -->
+  <section>
+    <h2>改完怎么发布</h2>
+    <p style="font-size:15px">
+      在 <span class="mono">site</span> 文件夹里打开终端，<strong>三条命令分开敲</strong>（Windows 的 cmd 对
+      <span class="mono">&&</span> 串联不可靠，会只执行第一条）：
+    </p>
+    <div class="note mono" style="white-space:pre-wrap; font-size:13px">git add -A
+git commit -m "说明你改了什么"
+git push</div>
+    <p style="font-size:15px">推送完等 30～60 秒，刷新网站就是新的了。</p>
+
+    <h3 style="margin-top:24px">如果改的是私人数据，多一步</h3>
+    <div class="note mono" style="white-space:pre-wrap; font-size:13px">node tools/lock.js
+git add private/data.enc.json
+git commit -m "更新私人数据"
+git push</div>
+    <p style="font-size:15px">
+      <span class="mono">node tools/lock.js</span> 会提示你输密码（输入时不显示，正常的），然后生成新的密文。
+      <strong>密码至少 10 位</strong>，仓库是公开的。
+    </p>
+  </section>
+
+  <!-- ============ 什么不能动 ============ -->
+  <section>
+    <h2>什么动了会坏</h2>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>HTML 里的 id="…"</h3>
+        <p>JS 是靠 id 找元素的。你把 <span class="mono">id="log"</span> 改成别的，对话框就永远不会出内容。改结构前先全文搜一下这个 id。</p>
+      </div>
+      <div class="card">
+        <h3>JSON 的格式</h3>
+        <p>少一个逗号、多一个逗号、引号没闭合，整个文件就读取失败，页面会显示「内容加载失败」。改完注意看括号配不配对。</p>
+      </div>
+      <div class="card">
+        <h3>data.plain.json 绝不能提交</h3>
+        <p>它是明文，里面有你的学校、邮箱、任务。仓库是公开的，提交上去等于贴在街上。<span class="mono">.gitignore</span> 已经挡住它了，别去动那个文件。</p>
+      </div>
+      <div class="card">
+        <h3>加密相关的别碰</h3>
+        <p><span class="mono">tools/lock.js</span>、<span class="mono">data.enc.json</span>、以及 app.js 里 deriveKey / decryptData 那几段。改错了数据就解不开了。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 出错了 ============ -->
+  <section>
+    <h2>出错了怎么办</h2>
+    <table>
+      <thead><tr><th>现象</th><th>怎么查</th></tr></thead>
+      <tbody>
+        <tr><td>页面白屏 / 内容加载失败</td><td>按 F12 打开开发者工具，看 Console 那一栏红色的字</td></tr>
+        <tr><td>JSON 报错</td><td>多半是逗号或引号。看报错信息里写的第几行</td></tr>
+        <tr><td>私人后台输密码进不去</td><td>先跑 <span class="mono">node tools/lock.js --check</span> 验证密码；再确认 <span class="mono">data.enc.json</span> 已经 push</td></tr>
+        <tr><td>改了但网站没变</td><td>确认 <span class="mono">git push</span> 成功了；再等一分钟；再按 Ctrl+Shift+R 强制刷新</td></tr>
+        <tr><td>推送被拒绝</td><td>说明远端有你没有的提交，先 <span class="mono">git pull</span>，再重新提交</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 独后的洞府</span>
+    <span><a href="/">← 回首页</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+</body>
+</html>

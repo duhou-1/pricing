@@ -1,7 +1,10 @@
 /* =========================================================
-   公开页面的渲染脚本
-   思路：页面只留空壳，内容全部来自 content/*.json。
-   改内容 = 改 JSON，不用碰 HTML。
+   assets/site.js —— 首页问答的逻辑
+   文件位置：C:\Users\dhhou\WorkBuddy\2026-12-11-14-04-07\site\assets\site.js
+
+   ⛔ 不要动：loadJSON / h / $ / 主题切换 / say()。改了容易整页报错。
+   ✅ 可以改：renderHome 里「回答问题」那一段的匹配规则（想让它更聪明的话）。
+   想改内容 → 去改 content/public.json，不用碰这个文件。
    ========================================================= */
 
 /* ---------- 主题切换（记住你的选择） ---------- */
@@ -21,7 +24,7 @@
   }
 })();
 
-/* ---------- 小工具 ---------- */
+/* ---------- 小工具（⛔ 不要动） ---------- */
 
 // 读 JSON 文件。cache: 'no-store' 是为了你刚 push 完刷新就能看到最新内容。
 function loadJSON(path) {
@@ -52,76 +55,65 @@ function h(tag, attrs) {
 
 function $(id) { return document.getElementById(id); }
 
-var STATUS_TEXT = { done: '已完成', wip: '进行中', todo: '计划中' };
-
 /* ---------- 首页 ---------- */
 function renderHome() {
   $('year').textContent = new Date().getFullYear();
 
-  Promise.all([
-    loadJSON('content/profile.json'),
-    loadJSON('content/now.json'),
-    loadJSON('content/projects.json')
-  ]).then(function (res) {
-    var profile = res[0], now = res[1], projects = res[2];
+  loadJSON('content/public.json').then(function (kb) {
+    $('siteName').textContent = kb.siteName;
+    $('tagline').textContent = kb.tagline;
+    document.title = kb.siteName;
 
-    // --- 我是谁 ---
-    $('tagline').textContent = profile.tagline;
-    $('headline').textContent = profile.headline;
-    $('intro').textContent = profile.intro;
-    $('fname').textContent = profile.name;
-    $('meta').textContent = [profile.school, profile.location].filter(Boolean).join(' · ');
+    say('bot', kb.greeting || kb.tagline);
 
-    $('links').appendChild(h('a', { class: 'btn primary', href: '/quant/' }, '看量化回测 →'));
-    (profile.links || []).forEach(function (l) {
-      $('links').appendChild(h('a', { class: 'btn', href: l.url, target: '_blank', rel: 'noopener' }, l.label));
+    // 预设问题，点一下就问
+    (kb.questions || []).forEach(function (text) {
+      var chip = h('button', { class: 'chip', type: 'button' }, text);
+      chip.addEventListener('click', function () { ask(text); });
+      $('chips').appendChild(chip);
     });
 
-    // --- 三条主线 ---
-    (now.tracks || []).forEach(function (t) {
-      $('tracks').appendChild(
-        h('div', { class: 'track' },
-          h('div', { class: 'no' }, t.no),
-          h('div', { class: 'body' },
-            h('div', {},
-              h('h3', { style: 'display:inline' }, t.title),
-              ' ',
-              h('span', { class: 'pill ' + t.status }, STATUS_TEXT[t.status] || t.status)
-            ),
-            h('p', {}, t.desc)
-          )
-        )
-      );
+    $('form').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var text = $('q').value.trim();
+      if (!text) return;
+      $('q').value = '';
+      ask(text);
     });
 
-    // --- 最近在推进 ---
-    (now.now || []).forEach(function (item) {
-      $('nowlist').appendChild(h('li', { style: 'margin:4px 0' }, item));
-    });
+    /* ---------- 回答问题（✅ 这一段可以改） ---------- */
+    function answer(query) {
+      var q = query.toLowerCase();
+      var best = null, bestScore = 0;
 
-    // --- 项目 ---
-    (projects.projects || []).forEach(function (p) {
-      var card = h('div', { class: 'card' },
-        h('div', { style: 'display:flex; justify-content:space-between; gap:10px; align-items:baseline' },
-          h('h3', {}, p.name),
-          h('span', { class: 'pill ' + p.status }, STATUS_TEXT[p.status] || p.status)
-        ),
-        h('p', {}, p.desc),
-        h('div', { class: 'meta' }, (p.tech || []).join(' · '))
-      );
-      if (p.url) {
-        card.style.cursor = 'pointer';
-        card.addEventListener('click', function () {
-          window.open(p.url, p.url.indexOf('http') === 0 ? '_blank' : '_self');
+      // 规则：问题里每出现一个触发词就加 1 分，分最高的那条胜出；一条都没命中就说答不上来
+      (kb.qa || []).forEach(function (item) {
+        var score = 0;
+        (item.keys || []).forEach(function (k) {
+          if (q.indexOf(String(k).toLowerCase()) !== -1) score++;
         });
-      }
-      $('projectGrid').appendChild(card);
-    });
+        if (score > bestScore) { bestScore = score; best = item; }
+      });
+
+      return best ? best.answer : kb.fallback;
+    }
+
+    function ask(text) {
+      say('me', text);
+      setTimeout(function () { say('bot', answer(text)); }, 180);
+    }
 
   }).catch(function (err) {
     // 出错时不要留一个空白页，至少告诉你哪里不对
-    $('headline').textContent = '内容加载失败';
-    $('intro').textContent = err.message + '（本地直接双击打开 HTML 会这样，需要用 http 服务访问）';
+    $('tagline').textContent = '内容加载失败：' + err.message;
     console.error(err);
   });
+}
+
+/* 往对话记录里加一条气泡（⛔ 不要动） */
+function say(who, text) {
+  var log = $('log');
+  if (!log) return;
+  log.appendChild(h('div', { class: 'msg ' + who }, h('div', { class: 'bubble' }, text)));
+  log.scrollTop = log.scrollHeight;
 }

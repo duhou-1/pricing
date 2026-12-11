@@ -3,64 +3,51 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>邬景 · 软件工程 / Web 开发</title>
-<meta name="description" content="软件工程专业，Web 开发方向。补基础、做量化、搞懂 AI 开发。">
+<title>独后的洞府</title>
+<meta name="description" content="独后的洞府。公开页只有一个对话框。">
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body>
+<body class="home">
 
 <!-- ============ 顶栏 ============ -->
 <header class="topbar">
-  <div class="wrap">
-    <a class="brand" href="/">duhou<span>.xyz</span></a>
+  <div class="wrap wide">
+    <a class="brand" href="/">独后<span>的洞府</span></a>
     <nav class="topnav">
-      <a href="#now">在做什么</a>
-      <a href="#projects">项目</a>
       <a href="/quant/" class="hide-sm">量化</a>
+      <a href="/guide/" class="hide-sm">怎么改</a>
       <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
     </nav>
   </div>
 </header>
 
-<main class="wrap">
+<!-- ============ 主体：居中一个对话框 ============ -->
+<main class="stage">
+  <div class="hero-block">
+    <h1 id="siteName">独后的洞府</h1>
+    <p class="tagline" id="tagline"></p>
+  </div>
 
-  <!-- ============ 首屏：我是谁 ============ -->
-  <section class="hero">
-    <span class="tag" id="tagline">加载中…</span>
-    <h1 id="headline">…</h1>
-    <p class="lead sub" id="intro"></p>
-    <p class="muted" style="margin-top:14px" id="meta"></p>
-    <div class="actions" id="links"></div>
+  <section class="chat" aria-label="问答">
+    <div class="chat-log" id="log" role="log" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+    <form class="chat-form" id="form" autocomplete="off">
+      <input id="q" type="text" placeholder="问点什么…" aria-label="你的问题">
+      <button class="btn primary" type="submit">发送</button>
+    </form>
   </section>
 
-  <!-- ============ 我在做什么 ============ -->
-  <section id="now">
-    <h2>我在做什么</h2>
-    <div id="tracks"></div>
-
-    <h3 style="margin-top:30px">最近在推进</h3>
-    <ul id="nowlist" style="margin-top:10px; padding-left:18px; color:var(--fg-muted); font-size:15px"></ul>
-  </section>
-
-  <!-- ============ 项目 ============ -->
-  <section id="projects">
-    <h2>项目</h2>
-    <div class="grid" id="projectGrid"></div>
-    <p class="muted" style="margin-top:16px">
-      量化部分单独放了一页 →
-      <a href="/quant/">回测框架</a>
-    </p>
-  </section>
-
+  <p class="gate-line">
+    <a href="/private/">进入洞府 →</a>
+    <span class="dot">·</span>
+    <a href="https://github.com/duhou-1" target="_blank" rel="noopener">GitHub</a>
+  </p>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>© <span id="year"></span> <span id="fname"></span></span>
-    <span>
-      <a href="/private/">私人后台</a> ·
-      <span class="mono" id="updated"></span>
-    </span>
+<footer class="home-foot">
+  <div class="wrap wide">
+    <span>© <span id="year"></span> 独后</span>
+    <span class="muted">公开页不放任何隐私 · <a href="/guide/">怎么改这个站</a></span>
   </div>
 </footer>
 

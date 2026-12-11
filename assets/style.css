@@ -196,3 +196,126 @@ td.num, th.num { text-align: right; font-family: var(--mono); }
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* =========================================================
+   首页：居中一个对话框
+   ✅ 颜色改上面的 :root 变量即可；⛔ 布局类名别乱改
+   ========================================================= */
+
+.wrap.wide { max-width: 980px; }
+
+body.home {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(900px 420px at 50% -8%, var(--accent-soft), transparent 70%),
+    var(--bg);
+}
+
+.stage {
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 56px 20px 40px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-block { text-align: center; margin-bottom: 30px; }
+.hero-block h1 {
+  font-size: 34px; letter-spacing: .06em; font-weight: 700;
+}
+.tagline { margin-top: 10px; color: var(--fg-muted); font-size: 15px; }
+
+/* ---------- 对话框 ---------- */
+.chat {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 18px 14px;
+  box-shadow: 0 10px 40px -18px rgba(0, 0, 0, .18);
+}
+.chat-log {
+  height: 260px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-right: 4px;
+  scrollbar-width: thin;
+}
+.msg { display: flex; animation: pop .22s ease-out; }
+.msg.bot { justify-content: flex-start; }
+.msg.me { justify-content: flex-end; }
+.bubble {
+  max-width: 82%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.msg.bot .bubble {
+  background: var(--surface-2);
+  color: var(--fg);
+  border-bottom-left-radius: 4px;
+}
+.msg.me .bubble {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-bottom-right-radius: 4px;
+}
+@keyframes pop {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- 预设问题 ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.chip {
+  font-family: inherit;
+  font-size: 13px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--fg-muted);
+  cursor: pointer;
+  transition: all .15s;
+}
+.chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+/* ---------- 输入框 ---------- */
+.chat-form { display: flex; gap: 10px; margin-top: 14px; }
+.chat-form input {
+  flex: 1; min-width: 0;
+  padding: 11px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.chat-form input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.chat-form .btn { border-radius: 12px; padding: 0 20px; }
+
+.gate-line { text-align: center; margin-top: 26px; font-size: 14px; }
+.gate-line .dot { color: var(--fg-faint); margin: 0 8px; }
+
+footer.home-foot { padding: 20px 0 28px; border-top: 1px solid var(--line); }
+footer.home-foot .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 560px) {
+  .stage { padding: 36px 16px 28px; }
+  .hero-block h1 { font-size: 27px; }
+  .chat-log { height: 300px; }
+  .bubble { max-width: 88%; }
+}
+
