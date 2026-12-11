@@ -1,0 +1,265 @@
+/* =========================================================
+   私人后台的逻辑
+   1. 读密文 private/data.enc.json
+   2. 用你输入的密码在浏览器里派生密钥、解密（WebCrypto，全程不联网）
+   3. 渲染进度 / 学业 / 日志
+   4. 勾选状态存 localStorage，可导出成明文 JSON 再加密提交
+   ========================================================= */
+
+/* ---------- base64 <-> 字节 ---------- */
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+function bytesToB64(bytes) {
+  let bin = '';
+  const arr = new Uint8Array(bytes);
+  for (let i = 0; i < arr.length; i++) bin += String.fromCharCode(arr[i]);
+  return btoa(bin);
+}
+
+/* ---------- 密钥派生与解密 ---------- */
+async function deriveKey(password, salt, iter) {
+  const base = await crypto.subtle.importKey(
+    'raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']
+  );
+  return crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: salt, iterations: iter, hash: 'SHA-256' },
+    base,
+    { name: 'AES-GCM', length: 256 },
+    true,                 // 允许导出，方便本次会话内免重复输密码
+    ['decrypt']
+  );
+}
+
+async function decryptData(payload, key) {
+  const plain = await crypto.subtle.decrypt(
+    { name: 'AES-GCM', iv: b64ToBytes(payload.iv) },
+    key,
+    b64ToBytes(payload.ct)
+  );
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+/* ---------- 勾选状态（存本地） ---------- */
+// 键名格式：pd:<trackId>:<阶段序号>:<任务序号>，值 '1' 或 '0'
+function tickKey(tid, si, ti) { return 'pd:' + tid + ':' + si + ':' + ti; }
+
+function isDone(tid, si, ti, base) {
+  const v = localStorage.getItem(tickKey(tid, si, ti));
+  return v === null ? !!base : v === '1';
+}
+function setDone(tid, si, ti, val) {
+  localStorage.setItem(tickKey(tid, si, ti), val ? '1' : '0');
+}
+
+/* ---------- 全局状态 ---------- */
+let DATA = null;   // 解密出来的数据
+let KEY = null;    // 派生出的密钥（只在本次会话里）
+
+/* ---------- 解锁 ---------- */
+async function unlock(password, payload) {
+  const key = await deriveKey(password, b64ToBytes(payload.salt), payload.iter);
+  const data = await decryptData(payload, key);
+  DATA = data;
+  KEY = key;
+
+  // 把密钥存进 sessionStorage：刷新页面不用重输，关掉标签页就清空
+  const raw = await crypto.subtle.exportKey('raw', key);
+  sessionStorage.setItem('pd-key', bytesToB64(raw));
+}
+
+async function trySessionKey(payload) {
+  const saved = sessionStorage.getItem('pd-key');
+  if (!saved) return false;
+  try {
+    const key = await crypto.subtle.importKey(
+      'raw', b64ToBytes(saved), { name: 'AES-GCM', length: 256 }, true, ['decrypt']
+    );
+    DATA = await decryptData(payload, key);
+    KEY = key;
+    return true;
+  } catch (e) {
+    sessionStorage.removeItem('pd-key');
+    return false;
+  }
+}
+
+/* ---------- 渲染 ---------- */
+function render() {
+  $('gate').hidden = true;
+  $('app').hidden = false;
+  $('updatedAt').textContent = '更新于 ' + (DATA.updatedAt || '—');
+
+  // 今日聚焦
+  $('focus').innerHTML = '';
+  (DATA.focus || []).forEach(f => $('focus').appendChild(h('li', { style: 'margin:6px 0' }, f)));
+
+  // 三条主线
+  $('tracks').innerHTML = '';
+  (DATA.tracks || []).forEach(t => $('tracks').appendChild(renderTrack(t)));
+
+  // 课程
+  const courses = DATA.courses || [];
+  if (courses.length) {
+    const tbl = h('table', {},
+      h('thead', {}, h('tr', {},
+        h('th', {}, '课程'), h('th', { class: 'num' }, '学分'),
+        h('th', { class: 'num' }, '成绩'), h('th', {}, '状态'))),
+      h('tbody', {}, courses.map(c => h('tr', {},
+        h('td', {}, c.name),
+        h('td', { class: 'num' }, c.credit ?? '—'),
+        h('td', { class: 'num' }, c.score === null || c.score === undefined ? '—' : c.score),
+        h('td', {}, c.status || '')
+      )))
+    );
+    $('courses').appendChild(tbl);
+  } else {
+    $('courses').appendChild(h('div', { class: 'empty' }, '还没填课程'));
+  }
+
+  // 考试倒计时
+  const exams = DATA.exams || [];
+  $('exams').innerHTML = '';
+  if (!exams.length) {
+    $('exams').appendChild(h('div', { class: 'empty' }, '没有要考的'));
+  } else {
+    exams.forEach(e => {
+      const days = Math.ceil((new Date(e.date) - new Date()) / 86400000);
+      const txt = days > 0 ? '还有 ' + days + ' 天' : (days === 0 ? '就是今天' : '已过 ' + (-days) + ' 天');
+      $('exams').appendChild(h('div', { class: 'card', style: 'margin-bottom:10px' },
+        h('div', { style: 'display:flex; justify-content:space-between; align-items:baseline; gap:10px' },
+          h('h3', {}, e.name),
+          h('span', { class: days <= 7 ? 'mono up' : 'mono', style: 'font-size:14px' }, txt)
+        ),
+        h('div', { class: 'meta' }, e.date)
+      ));
+    });
+  }
+
+  // 规矩
+  $('rules').innerHTML = '';
+  (DATA.rules || []).forEach(r => $('rules').appendChild(h('li', { style: 'margin:8px 0' }, r)));
+
+  // 日志（新的在上面）
+  $('logs').innerHTML = '';
+  const logs = (DATA.logs || []).slice().reverse();
+  if (!logs.length) {
+    $('logs').appendChild(h('div', { class: 'empty' }, '还没有记录'));
+  } else {
+    logs.forEach(l => {
+      $('logs').appendChild(h('div', { style: 'padding:14px 0; border-top:1px solid var(--line)' },
+        h('div', { class: 'meta mono', style: 'color:var(--fg-faint); font-size:12px' }, l.date),
+        h('p', { style: 'font-size:15px; margin-top:4px' }, l.text)
+      ));
+    });
+  }
+}
+
+function renderTrack(track) {
+  const box = h('div', { style: 'margin-bottom:30px' });
+  let total = 0, done = 0;
+
+  const stages = track.stages || [];
+  stages.forEach((s, si) => {
+    (s.tasks || []).forEach((task, ti) => {
+      total++;
+      if (isDone(track.id, si, ti, task.done)) done++;
+    });
+  });
+
+  box.appendChild(h('div', { style: 'display:flex; justify-content:space-between; align-items:baseline; gap:12px' },
+    h('h3', {}, track.name),
+    h('span', { class: 'mono muted' }, done + ' / ' + total)
+  ));
+  if (track.note) box.appendChild(h('p', { style: 'font-size:14px; margin-top:2px' }, track.note));
+
+  const bar = h('div', { class: 'bar' }, h('i', { style: 'width:' + (total ? done / total * 100 : 0) + '%' }));
+  box.appendChild(bar);
+
+  stages.forEach((stage, si) => {
+    box.appendChild(h('div', { class: 'muted', style: 'margin:18px 0 6px; font-size:13px' }, stage.title));
+    const list = h('div', {});
+    (stage.tasks || []).forEach((task, ti) => {
+      const checked = isDone(track.id, si, ti, task.done);
+      const box2 = h('input', { type: 'checkbox', style: 'margin-top:6px; accent-color:var(--accent); cursor:pointer' });
+      box2.checked = checked;
+      const label = h('label', {
+        style: 'display:flex; gap:10px; align-items:flex-start; padding:5px 0; cursor:pointer; font-size:15px; ' +
+               (checked ? 'color:var(--fg-faint); text-decoration:line-through' : 'color:var(--fg)')
+      }, box2, h('span', {}, task.t));
+
+      box2.addEventListener('change', () => {
+        setDone(track.id, si, ti, box2.checked);
+        // 重画这一整条主线，让进度条和划线同步更新
+        const fresh = renderTrack(track);
+        box.replaceWith(fresh);
+      });
+      list.appendChild(label);
+    });
+    box.appendChild(list);
+  });
+
+  return box;
+}
+
+/* ---------- 导出明文（把本地勾选合并进去） ---------- */
+function exportPlain() {
+  const copy = JSON.parse(JSON.stringify(DATA));
+  (copy.tracks || []).forEach(t => {
+    (t.stages || []).forEach((s, si) => {
+      (s.tasks || []).forEach((task, ti) => {
+        task.done = isDone(t.id, si, ti, task.done);
+      });
+    });
+  });
+  copy.updatedAt = new Date().toISOString().slice(0, 10);
+
+  const blob = new Blob([JSON.stringify(copy, null, 2) + '\n'], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'data.plain.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+/* ---------- 启动 ---------- */
+(async function main() {
+  let payload;
+  try {
+    const r = await fetch('data.enc.json', { cache: 'no-store' });
+    if (!r.ok) throw new Error('找不到 data.enc.json');
+    payload = await r.json();
+  } catch (e) {
+    $('gateMsg').textContent = '还没有加密数据。先在本地跑 node tools/lock.js 生成。';
+    return;
+  }
+
+  // 本次会话已经解锁过就直接进
+  if (await trySessionKey(payload)) { render(); return; }
+
+  $('unlockForm').addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const pw = $('pw').value;
+    if (!pw) return;
+    $('gateMsg').textContent = '解密中…';
+    try {
+      await unlock(pw, payload);
+      $('pw').value = '';
+      $('gateMsg').textContent = '';
+      render();
+    } catch (e) {
+      $('gateMsg').textContent = '密码不对。';
+      $('pw').select();
+    }
+  });
+
+  $('exportBtn').addEventListener('click', exportPlain);
+  $('lockBtn').addEventListener('click', () => {
+    sessionStorage.removeItem('pd-key');
+    DATA = null; KEY = null;
+    location.reload();
+  });
+})();

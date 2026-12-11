@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>私人后台 · duhou.xyz</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/">duhou<span>.xyz</span></a>
+    <nav class="topnav">
+      <a href="/">首页</a>
+      <a href="/quant/">量化</a>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ============ 锁屏 ============ -->
+  <section id="gate" class="hero" style="max-width:420px; margin:0 auto; text-align:center">
+    <span class="tag">PRIVATE</span>
+    <h1 style="font-size:24px">私人后台</h1>
+    <p class="muted" style="margin-top:8px">
+      数据在仓库里是加密的。输入密码后在你的浏览器里解密，密码不会发送到任何地方。
+    </p>
+    <form id="unlockForm" style="margin-top:22px">
+      <input id="pw" type="password" placeholder="密码" autocomplete="current-password"
+             style="width:100%; padding:11px 14px; border:1px solid var(--line-strong);
+                    border-radius:var(--radius); background:var(--surface); color:var(--fg);
+                    font-size:15px; outline:none">
+      <button class="btn primary" type="submit" style="width:100%; margin-top:12px; justify-content:center">
+        解锁
+      </button>
+      <p id="gateMsg" class="muted" style="margin-top:12px; min-height:20px"></p>
+    </form>
+  </section>
+
+  <!-- ============ 解锁后的内容 ============ -->
+  <div id="app" hidden>
+
+    <section class="hero" style="padding:40px 0 28px">
+      <span class="tag" id="updatedAt"></span>
+      <h1 style="font-size:24px">今天最重要的事</h1>
+      <ul id="focus" style="margin-top:14px; padding-left:20px; color:var(--fg-muted)"></ul>
+    </section>
+
+    <section>
+      <h2>进度</h2>
+      <div id="tracks"></div>
+    </section>
+
+    <section>
+      <h2>学业</h2>
+      <div id="courses"></div>
+      <h3 style="margin-top:24px">考试倒计时</h3>
+      <div id="exams" style="margin-top:10px"></div>
+    </section>
+
+    <section>
+      <h2>给自己定的规矩</h2>
+      <ul id="rules" style="padding-left:18px; color:var(--fg-muted); font-size:15px"></ul>
+    </section>
+
+    <section>
+      <h2>记录</h2>
+      <div id="logs"></div>
+    </section>
+
+    <section>
+      <h2>保存进度</h2>
+      <p style="font-size:14px">
+        勾选状态先记在这台设备的浏览器里。想让它永久生效、换设备也能看到，导出后再加密提交一次。
+      </p>
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px">
+        <button class="btn primary" id="exportBtn">导出 data.plain.json</button>
+        <button class="btn" id="lockBtn">锁定</button>
+      </div>
+      <div class="note" style="margin-top:16px">
+        导出后把文件覆盖到 <code class="mono">private/data.plain.json</code>，然后运行
+        <code class="mono">node tools/lock.js</code>，再提交 <code class="mono">private/data.enc.json</code>。
+      </div>
+    </section>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>私人后台 · 内容已加密</span>
+    <span><a href="/">← 回首页</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

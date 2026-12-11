@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>量化回测 · duhou.xyz</title>
+<meta name="description" content="自己写的策略回测框架：数据 → 策略 → 撮合 → 统计。">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/">duhou<span>.xyz</span></a>
+    <nav class="topnav">
+      <a href="/">首页</a>
+      <a href="/quant/" class="on">量化</a>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" style="padding-bottom:32px">
+    <span class="tag">量化 · 回测</span>
+    <h1>先让数据说话，再让钱说话。</h1>
+    <p class="lead sub" id="why"></p>
+  </section>
+
+  <!-- ============ 框架结构 ============ -->
+  <section>
+    <h2>回测框架长什么样</h2>
+    <div class="grid cols-2" id="pipeline"></div>
+    <p class="muted" style="margin-top:14px">
+      四步里最容易被糊弄过去的是「撮合」——不算手续费和滑点，收益能凭空多出一大截。
+    </p>
+  </section>
+
+  <!-- ============ 回测结果 ============ -->
+  <section>
+    <h2>回测结果</h2>
+    <div id="runs"></div>
+  </section>
+
+  <!-- ============ 几条原则 ============ -->
+  <section>
+    <h2>给自己定的几条规矩</h2>
+    <ul id="principles" style="padding-left:18px; color:var(--fg-muted); font-size:15px"></ul>
+    <div class="note">
+      <strong>说明：</strong>本页所有数据均来自模拟资金的回测，不构成任何投资建议。
+      公开页面上不放真实持仓、成交记录和账户收益。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year"></span> duhou.xyz</span>
+    <span><a href="/">← 回首页</a> · <a href="/private/">私人后台</a></span>
+  </div>
+</footer>
+
+<script src="../assets/site.js"></script>
+<script>
+/* 复用首页那两个小工具：loadJSON、h、$（都定义在 assets/site.js 里） */
+
+function renderQuant() {
+  $('year').textContent = new Date().getFullYear();
+
+  loadJSON('../content/quant.json').then(function (q) {
+    $('why').textContent = q.why;
+
+    // --- 框架四步 ---
+    (q.pipeline || []).forEach(function (s, i) {
+      $('pipeline').appendChild(
+        h('div', { class: 'card' },
+          h('div', { class: 'meta', style: 'margin:0 0 6px' }, 'STEP ' + (i + 1)),
+          h('h3', {}, s.step),
+          h('p', {}, s.desc)
+        )
+      );
+    });
+
+    // --- 规矩 ---
+    (q.principles || []).forEach(function (p) {
+      $('principles').appendChild(h('li', { style: 'margin:8px 0' }, p));
+    });
+
+    // --- 回测结果 ---
+    var runs = q.runs || [];
+    if (!runs.length) {
+      $('runs').appendChild(h('div', { class: 'empty' },
+        h('div', { style: 'font-size:15px; color:var(--fg-muted); margin-bottom:6px' }, '还没有回测结果'),
+        h('div', {}, '框架还在搭。等跑出第一份结果，会把收益曲线和关键指标放上来。')
+      ));
+      return;
+    }
+
+    runs.forEach(function (r) {
+      var box = h('div', { class: 'card', style: 'margin-bottom:14px' },
+        h('div', { style: 'display:flex; justify-content:space-between; gap:10px; align-items:baseline; flex-wrap:wrap' },
+          h('h3', {}, r.name),
+          h('span', { class: 'meta', style: 'margin:0' }, r.period + (r.benchmark ? ' · 基准 ' + r.benchmark : ''))
+        )
+      );
+
+      // 关键指标
+      var metrics = [
+        ['年化收益', r.roi, '%'],
+        ['最大回撤', r.maxdd, '%'],
+        ['夏普比率', r.sharpe, ''],
+        ['交易次数', r.trades, '']
+      ];
+      var row = h('div', { class: 'grid', style: 'margin-top:14px' });
+      metrics.forEach(function (m) {
+        if (m[1] === undefined || m[1] === null) return;
+        var cls = 'num';
+        if (m[0] === '年化收益') cls += m[1] >= 0 ? ' up' : ' down';
+        if (m[0] === '最大回撤') cls += ' down';
+        row.appendChild(h('div', {},
+          h('div', { class: 'muted' }, m[0]),
+          h('div', { class: cls, style: 'font-size:20px; font-weight:600' }, m[1] + m[2])
+        ));
+      });
+      box.appendChild(row);
+
+      if (r.equity && r.equity.length > 1) box.appendChild(drawCurve(r.equity));
+      if (r.note) box.appendChild(h('p', { style: 'font-size:14px; margin-top:12px' }, r.note));
+
+      $('runs').appendChild(box);
+    });
+
+  }).catch(function (err) {
+    $('why').textContent = '内容加载失败：' + err.message;
+    console.error(err);
+  });
+}
+
+/* 用 SVG 画净值曲线。净值从 1 开始，往上涨是红、往下跌是绿（A股习惯）。 */
+function drawCurve(data) {
+  var W = 680, H = 180, pad = 10;
+  var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
+  if (max === min) max = min + 1;
+
+  var pts = data.map(function (v, i) {
+    var x = pad + (W - pad * 2) * (i / (data.length - 1));
+    var y = H - pad - (H - pad * 2) * ((v - min) / (max - min));
+    return x.toFixed(1) + ',' + y.toFixed(1);
+  }).join(' ');
+
+  var up = data[data.length - 1] >= data[0];
+  var stroke = up ? 'var(--up)' : 'var(--down)';
+
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('style', 'width:100%; height:auto; margin-top:16px; display:block');
+  svg.innerHTML =
+    '<polyline fill="none" stroke="' + stroke + '" stroke-width="2" ' +
+    'stroke-linejoin="round" stroke-linecap="round" points="' + pts + '"/>';
+  return svg;
+}
+
+renderQuant();
+</script>
+</body>
+</html>
