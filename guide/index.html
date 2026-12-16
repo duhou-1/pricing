@@ -62,6 +62,11 @@
           <td><span class="pill done">常改</span></td>
         </tr>
         <tr>
+          <td class="mono">content/now.json</td>
+          <td>首页标题下面的「近况条」，最多三行字</td>
+          <td><span class="pill done">常改</span></td>
+        </tr>
+        <tr>
           <td class="mono">private/data.plain.json</td>
           <td>你的私人数据明文：任务、常用入口、记录。<strong>不会提交</strong></td>
           <td><span class="pill done">常改</span></td>
@@ -100,6 +105,21 @@
           <td class="mono">tools/lock.js</td>
           <td>加密脚本</td>
           <td><span class="pill">别动</span></td>
+        </tr>
+        <tr>
+          <td class="mono">tools/update.bat</td>
+          <td>一键更新：加密 → 提交 → 问你一句要不要推送。双击就能跑</td>
+          <td><span class="pill">别动</span></td>
+        </tr>
+        <tr>
+          <td class="mono">tools/backtest.py</td>
+          <td>最简回测脚本：读 CSV 行情，算指标，打印能贴进 quant.json 的 JSON</td>
+          <td><span class="pill wip">可以改</span></td>
+        </tr>
+        <tr>
+          <td class="mono">tools/ask.html</td>
+          <td>本地 AI 问答台：调用你自己电脑上的 Ollama，不联网、不要密钥</td>
+          <td><span class="pill wip">可以改</span></td>
         </tr>
         <tr>
           <td class="mono">private/data.enc.json</td>
@@ -183,8 +203,8 @@
         <p>宁可说不知道，也别让它猜。猜错比不答更毁信任。</p>
       </div>
       <div class="card">
-        <h3>想让匹配更聪明</h3>
-        <p>匹配规则在 <span class="mono">assets/site.js</span> 的 <span class="mono">answer()</span> 函数里，现在是「命中一个触发词加 1 分，分最高的胜出」。可以改成按词长加权。</p>
+        <h3>匹配规则在哪</h3>
+        <p>在 <span class="mono">assets/site.js</span> 的 <span class="mono">answer()</span> 里。现在的规则是「每命中一个触发词，就加上这个触发词的长度分，分最高的胜出」——越具体的词越占便宜。在网址后面加 <span class="mono">?debug=1</span>，回答下面会显示它到底命中了哪些词。</p>
       </div>
     </div>
     <p style="font-size:15px; margin-top:16px">
@@ -206,6 +226,10 @@ git push</div>
     <p style="font-size:15px">推送完等 30～60 秒，刷新网站就是新的了。</p>
 
     <h3 style="margin-top:24px">如果改的是私人数据，多一步</h3>
+    <p style="font-size:15px">
+      最省事的办法：<strong>双击 <span class="mono">tools/update.bat</span></strong>。它会依次做：加密 → <span class="mono">git add</span> → 提交 → 问你一句要不要推送。
+      想手动做也行：
+    </p>
     <div class="note mono" style="white-space:pre-wrap; font-size:13px">node tools/lock.js
 git add private/data.enc.json
 git commit -m "更新私人数据"
@@ -214,6 +238,14 @@ git push</div>
       <span class="mono">node tools/lock.js</span> 会提示你输密码（输入时不显示，正常的），然后生成新的密文。
       <strong>密码至少 10 位</strong>，仓库是公开的。
     </p>
+
+    <h3 style="margin-top:24px">想在推送之前先在本地看效果</h3>
+    <p style="font-size:15px">
+      直接双击 <span class="mono">index.html</span> 是打不开内容的——浏览器不允许 <span class="mono">file://</span> 页面读本地 JSON。
+      在 <span class="mono">site</span> 文件夹里运行下面这行，然后打开 <span class="mono">http://localhost:8000</span>：
+    </p>
+    <div class="note mono" style="white-space:pre-wrap; font-size:13px">python -m http.server 8000</div>
+    <p style="font-size:15px">本地预览不影响线上，改坏了也只是这一台电脑的事。</p>
   </section>
 
   <!-- ============ 什么不能动 ============ -->
@@ -237,6 +269,104 @@ git push</div>
         <p><span class="mono">tools/lock.js</span>、<span class="mono">data.enc.json</span>、以及 app.js 里 deriveKey / decryptData 那几段。改错了数据就解不开了。</p>
       </div>
     </div>
+  </section>
+
+  <!-- ============ 动手练习 ============ -->
+  <section>
+    <h2>动手练习：七个关卡</h2>
+    <p style="font-size:15px">
+      光看是学不会的。下面每一关都改<strong>真实文件</strong>，改完用本地预览看效果（<span class="mono">python -m http.server 8000</span>）。
+      每一关都折叠了参考答案，<strong>先自己试，再打开看</strong>。
+    </p>
+
+    <details class="task">
+      <summary>关卡 1 · 让首页第一句话变成你写的</summary>
+      <p class="goal"><strong>目标：</strong>首页对话框里机器人说的第一句话，改成你自己的话。</p>
+      <p class="step">1. 打开 <span class="mono">content/public.json</span>，找到 <span class="mono">"greeting"</span>。</p>
+      <p class="step">2. 把后面的文字改掉，保存。</p>
+      <p class="step">3. 刷新首页，看第一句话变没变。</p>
+      <details class="answer">
+        <summary>看参考答案</summary>
+        <div class="note mono" style="white-space:pre-wrap; font-size:13px">"greeting": "你好，这里是独后的洞府。公开页只有我一个对话框，想问什么直接说。"</div>
+        <p class="goal">改引号里面的字就行，<strong>别动引号和结尾的逗号</strong>。</p>
+      </details>
+    </details>
+
+    <details class="task">
+      <summary>关卡 2 · 加一条新问答，并用调试模式看它命中了什么</summary>
+      <p class="goal"><strong>目标：</strong>让首页能回答一个它现在答不上来的问题，比如「你用什么写网站」。</p>
+      <p class="step">1. 在 <span class="mono">"qa"</span> 数组里加一条（注意前一条结尾要有逗号）。</p>
+      <p class="step">2. 刷新首页，问这个问题，看能不能答上。</p>
+      <p class="step">3. 把网址改成 <span class="mono">http://localhost:8000/?debug=1</span> 再问一次，回答下面会多一行「命中：…」。</p>
+      <details class="answer">
+        <summary>看参考答案</summary>
+        <div class="note mono" style="white-space:pre-wrap; font-size:13px">{
+  "keys": ["用什么写", "技术栈", "什么语言", "写的"],
+  "answer": "纯 HTML / CSS / JS，没有框架也没有构建工具。"
+}</div>
+        <p class="goal">如果它乱回答别的，说明你的触发词太宽了（比如写了「写」），把触发词改具体。</p>
+      </details>
+    </details>
+
+    <details class="task">
+      <summary>关卡 3 · 故意把它弄坏，再修回来</summary>
+      <p class="goal"><strong>目标：</strong>亲眼看一次 JSON 报错长什么样，以后真出错时不慌。</p>
+      <p class="step">1. 打开 <span class="mono">content/public.json</span>，随便删掉某一行结尾的逗号，保存。</p>
+      <p class="step">2. 刷新首页：标题下面会变成「内容加载失败：…」。按 F12 看 Console 里的红字，会告诉你是第几行。</p>
+      <p class="step">3. 把逗号补回去，刷新，恢复正常。</p>
+      <details class="answer">
+        <summary>看参考答案</summary>
+        <p class="goal">JSON 的规矩：<strong>同一个对象里，属性之间必须有逗号，最后一个属性后面不能有</strong>。数组 <span class="mono">[ ]</span> 里的元素也一样。</p>
+      </details>
+    </details>
+
+    <details class="task">
+      <summary>关卡 4 · 换掉全站主色</summary>
+      <p class="goal"><strong>目标：</strong>把墨绿换成你喜欢的颜色，全站按钮、链接、高亮一起变。</p>
+      <p class="step">1. 打开 <span class="mono">assets/style.css</span>，改最上面 <span class="mono">:root</span> 里的 <span class="mono">--accent</span>。</p>
+      <p class="step">2. 刷新看效果；再点右上角的 ◐ 切到深色模式——<strong>会发现深色还是旧颜色</strong>。</p>
+      <p class="step">3. 把下面 <span class="mono">html[data-theme="dark"]</span> 里的 <span class="mono">--accent</span> 也改掉。</p>
+      <details class="answer">
+        <summary>看参考答案</summary>
+        <p class="goal">深色模式单独一套变量，是为了让颜色在深色底上不发灰。浅色和深色要各配一个值，一般深色用更亮一点的同色系。</p>
+      </details>
+    </details>
+
+    <details class="task">
+      <summary>关卡 5 · 改对话区的高度</summary>
+      <p class="goal"><strong>目标：</strong>知道「样式」和「结构」是两回事：CSS 管长什么样，HTML 管有什么。</p>
+      <p class="step">1. 在 <span class="mono">assets/style.css</span> 里找到 <span class="mono">.chat-log { height: 260px; }</span>。</p>
+      <p class="step">2. 把 260px 改成 160px，刷新：对话区变矮，内容多了会出现滚动条。</p>
+      <p class="step">3. 再改回 260px。</p>
+      <details class="answer">
+        <summary>看参考答案</summary>
+        <p class="goal">同一个类名 <span class="mono">.chat-log</span> 在 <span class="mono">index.html</span> 里写成 <span class="mono">class="chat-log"</span>。CSS 靠类名找到元素——所以<strong>类名和 id 改了，样式和脚本就都找不到它了</strong>。</p>
+      </details>
+    </details>
+
+    <details class="task">
+      <summary>关卡 6 · 近况条加一行</summary>
+      <p class="goal"><strong>目标：</strong>学会改「近况」这种独立内容文件，不碰任何代码。</p>
+      <p class="step">1. 打开 <span class="mono">content/now.json</span>，在 <span class="mono">"items"</span> 里加一行。</p>
+      <p class="step">2. 把 <span class="mono">"updated"</span> 改成今天的日期。</p>
+      <p class="step">3. 刷新首页看标题下面那块。最多显示 3 行，加第 4 行不会出现——知道为什么吗？</p>
+      <details class="answer">
+        <summary>看参考答案</summary>
+        <p class="goal">因为 <span class="mono">assets/site.js</span> 的 <span class="mono">renderNow()</span> 里写了 <span class="mono">.slice(0, 3)</span>，只取前三行。想显示更多就改这个数字。</p>
+      </details>
+    </details>
+
+    <details class="task">
+      <summary>关卡 7 · 亲眼看看手续费有多重要</summary>
+      <p class="goal"><strong>目标：</strong>用回测脚本验证「不算手续费和滑点，收益就是假的」。</p>
+      <p class="step">1. 在 <span class="mono">site</span> 文件夹运行：<span class="mono">python tools/backtest.py --selftest --fee 0 --slip 0</span></p>
+      <p class="step">2. 再运行：<span class="mono">python tools/backtest.py --selftest --fee 0.0005 --slip 0.001</span></p>
+      <p class="step">3. 对比两次的 <span class="mono">roi</span> 和 <span class="mono">trades</span>。交易越频繁，差距越大。</p>
+      <details class="answer">
+        <summary>看参考答案</summary>
+        <p class="goal">两次用的是同一份随机数据（种子固定），唯一区别就是成本。差距就是成本吃掉的收益——这就是为什么真实策略的收益几乎总比你想的少。<strong>自检用的随机数据不能贴到网站上</strong>，只有你自己用真实行情跑出来的才能贴。</p>
+      </details>
+    </details>
   </section>
 
   <!-- ============ 出错了 ============ -->

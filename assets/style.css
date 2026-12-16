@@ -349,3 +349,132 @@ footer.home-foot .wrap { display: flex; justify-content: space-between; gap: 12p
   .bubble { max-width: 88%; }
 }
 
+/* =========================================================
+   近况条（首页标题下面那一小块）
+   ✅ 颜色用上面的变量；想调紧凑就改 padding / font-size
+   ========================================================= */
+.nowbar {
+  margin: 18px auto 0;
+  max-width: 520px;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 60%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.nowbar[hidden] { display: none; }
+.now-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: .04em;
+}
+.now-list { list-style: none; display: flex; flex-direction: column; gap: 3px; }
+.now-list li {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--fg-muted);
+  padding-left: 12px;
+  position: relative;
+}
+.now-list li::before {
+  content: "";
+  position: absolute; left: 0; top: .72em;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: var(--accent);
+}
+.now-date { font-size: 11px; color: var(--fg-faint); }
+
+/* ---------- 气泡里的附加内容 ---------- */
+.bubble-extra { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.bubble-link {
+  display: inline-block;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  background: transparent;
+}
+.bubble-link:hover { background: var(--accent-soft); border-bottom-color: var(--accent); }
+.bubble-extra .chip { font-size: 12.5px; padding: 4px 10px; }
+.bubble-hits {
+  margin-top: 8px;
+  font-size: 11px;
+  color: var(--fg-faint);
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 6px;
+}
+
+/* =========================================================
+   指南页的「关卡练习」用到的 <details>
+   ========================================================= */
+details.task {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  padding: 14px 18px;
+  margin-bottom: 12px;
+}
+details.task > summary {
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--fg);
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+details.task > summary::-webkit-details-marker { display: none; }
+details.task > summary::before {
+  content: "▸";
+  color: var(--accent);
+  font-size: 13px;
+  transition: transform .15s;
+}
+details.task[open] > summary::before { transform: rotate(90deg); }
+details.task .goal { font-size: 14px; margin-top: 10px; color: var(--fg-muted); }
+details.task .goal strong { color: var(--fg); }
+details.task .step {
+  font-size: 14px;
+  margin-top: 8px;
+  color: var(--fg-muted);
+  padding-left: 18px;
+}
+details.task details.answer {
+  margin-top: 12px;
+  border-top: 1px dashed var(--line-strong);
+  padding-top: 10px;
+}
+details.task details.answer > summary {
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--accent);
+}
+details.task details.answer .note { margin: 10px 0 0; }
+
+/* ---------- 私人后台的输入框 ---------- */
+.field-label { display: block; font-size: 13px; color: var(--fg-faint); margin: 14px 0 6px; }
+textarea.field {
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  resize: vertical;
+  outline: none;
+}
+textarea.field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+

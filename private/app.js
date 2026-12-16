@@ -61,6 +61,55 @@ function setDone(tid, si, ti, val) {
   localStorage.setItem(tickKey(tid, si, ti), val ? '1' : '0');
 }
 
+/* ---------- 今日三件事 / 复盘（存本地，导出时带走） ---------- */
+const DRAFT_KEY = 'pd:draft';
+
+function readDraft() {
+  try {
+    const raw = localStorage.getItem(DRAFT_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch (e) { /* 存坏了就当没有 */ }
+  return null;
+}
+
+function writeDraft(d) {
+  d.savedAt = new Date().toISOString().slice(0, 16).replace('T', ' ');
+  localStorage.setItem(DRAFT_KEY, JSON.stringify(d));
+  return d;
+}
+
+/* 把输入框和本地草稿接起来：边打字边存，刷新不丢 */
+function initDraft() {
+  const today = $('draftToday'), review = $('draftReview'), status = $('draftStatus');
+  if (!today || !review) return;
+
+  // 优先用这台设备上还没导出的草稿；没有就显示数据里上次导出的那份
+  const base = readDraft() || (DATA && DATA.draft) || {};
+  today.value = Array.isArray(base.today) ? base.today.join('\n') : (base.today || '');
+  review.value = base.review || '';
+  status.textContent = base.savedAt ? '上次保存：' + base.savedAt : '';
+
+  function save() {
+    const d = writeDraft({
+      today: today.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean),
+      review: review.value.trim()
+    });
+    status.textContent = '已存到本机：' + d.savedAt;
+  }
+  today.addEventListener('input', save);
+  review.addEventListener('input', save);
+
+  const clear = $('draftClear');
+  if (clear) {
+    clear.addEventListener('click', function () {
+      today.value = '';
+      review.value = '';
+      localStorage.removeItem(DRAFT_KEY);
+      status.textContent = '已清空。';
+    });
+  }
+}
+
 /* ---------- 全局状态 ---------- */
 let DATA = null;   // 解密出来的数据
 let KEY = null;    // 派生出的密钥（只在本次会话里）
@@ -204,6 +253,9 @@ function render() {
       ));
     });
   }
+
+  // 今日三件事 / 复盘输入框
+  initDraft();
 }
 
 function renderTrack(track) {
@@ -253,7 +305,7 @@ function renderTrack(track) {
   return box;
 }
 
-/* ---------- 导出明文（把本地勾选合并进去） ---------- */
+/* ---------- 导出明文（把本地勾选和草稿合并进去） ---------- */
 function exportPlain() {
   const copy = JSON.parse(JSON.stringify(DATA));
   (copy.tracks || []).forEach(t => {
@@ -263,6 +315,19 @@ function exportPlain() {
       });
     });
   });
+
+  // 今日三件事 / 复盘：输入框里有内容就写进去，清空了就删掉
+  const today = $('draftToday'), review = $('draftReview');
+  if (today && review) {
+    const list = today.value.split('\n').map(function (s) { return s.trim(); }).filter(Boolean);
+    const text = review.value.trim();
+    if (list.length || text) {
+      copy.draft = { today: list, review: text, savedAt: new Date().toISOString().slice(0, 10) };
+    } else {
+      delete copy.draft;
+    }
+  }
+
   copy.updatedAt = new Date().toISOString().slice(0, 10);
 
   const blob = new Blob([JSON.stringify(copy, null, 2) + '\n'], { type: 'application/json' });

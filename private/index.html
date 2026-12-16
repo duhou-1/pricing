@@ -102,6 +102,26 @@
       <div id="logs"></div>
     </section>
 
+    <!-- ============ 今日三件事 / 复盘（先存这台设备，导出时一起带走） ============ -->
+    <section>
+      <h2>今日三件事 · 复盘</h2>
+      <p style="font-size:14px">
+        写在这里的内容只存在<strong>这台设备的浏览器里</strong>，不会上传。
+        点下面的「导出 data.plain.json」时会一起写进去，再加密提交就永久生效。
+      </p>
+
+      <label class="field-label" for="draftToday">今天最重要的三件事（一行一条）</label>
+      <textarea class="field" id="draftToday" placeholder="1. 把 JS 的事件循环弄明白&#10;2. 给回测脚本加上手续费&#10;3. 读 20 页书"></textarea>
+
+      <label class="field-label" for="draftReview">复盘：今天真正弄懂了什么 / 还卡在哪</label>
+      <textarea class="field" id="draftReview" placeholder="一句话写清：弄懂了什么、为什么之前不懂、明天先做哪一步。"></textarea>
+
+      <div style="display:flex; gap:12px; align-items:center; margin-top:12px; flex-wrap:wrap">
+        <button class="btn" id="draftClear" type="button">清空</button>
+        <span class="muted" id="draftStatus"></span>
+      </div>
+    </section>
+
     <section>
       <h2>保存进度</h2>
       <p style="font-size:14px">
@@ -112,8 +132,9 @@
         <button class="btn" id="lockBtn">锁定</button>
       </div>
       <div class="note" style="margin-top:16px">
-        导出后把文件覆盖到 <code class="mono">private/data.plain.json</code>，然后运行
-        <code class="mono">node tools/lock.js</code>，再提交 <code class="mono">private/data.enc.json</code>。
+        导出后把文件覆盖到 <code class="mono">private/data.plain.json</code>，然后<strong>双击
+        <code class="mono">tools/update.bat</code></strong>（它会加密 → 提交 → 问你一句要不要推送），
+        或者手动运行 <code class="mono">node tools/lock.js</code> 再提交 <code class="mono">private/data.enc.json</code>。
       </div>
     </section>
 

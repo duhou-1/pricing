@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>本地 AI 问答台 · 独后的洞府</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<!--
+  ⛔ 这是本地工具，不是网站的一部分。
+  它做的事只有一件：把你输入的文字发给「你自己电脑上的 Ollama」，再把回答显示出来。
+  没有密钥、不联网、内容不出这台电脑。
+
+  ⚠️ 必须用本地方式打开（双击文件，或 python -m http.server）。
+     从 GitHub Pages（https）打开是没用的——浏览器不允许 https 页面访问本机的 http。
+-->
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="/">独后<span>的洞府</span></a>
+    <nav class="topnav">
+      <a href="/guide/">怎么改</a>
+      <button class="icon-btn" id="themeBtn" title="切换深浅色" aria-label="切换深浅色">◐</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" style="padding:40px 0 24px">
+    <span class="tag">LOCAL AI</span>
+    <h1 style="font-size:24px">本地 AI 问答台</h1>
+    <p class="lead sub">
+      把问题发给你自己电脑上的 Ollama（<span class="mono">127.0.0.1:11434</span>）。
+      不联网、不要密钥，内容不会离开这台电脑。
+    </p>
+  </section>
+
+  <section>
+    <div class="note" id="status">正在连接本机 Ollama…</div>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:16px">
+      <label class="muted" for="model">模型</label>
+      <select id="model" class="field" style="width:auto; min-height:0; padding:8px 10px"></select>
+      <button class="btn" id="clearBtn" type="button">清空对话</button>
+    </div>
+
+    <label class="field-label" for="system">角色设定（告诉它该怎么回答，可以留空）</label>
+    <textarea class="field" id="system" style="min-height:64px">你是我的 Web 开发助教。回答要给出能直接运行的代码，并用一两句话说明为什么这么写。</textarea>
+
+    <div class="chat" style="margin-top:18px">
+      <div class="chat-log" id="log" style="height:360px"></div>
+      <form class="chat-form" id="form" autocomplete="off">
+        <input id="q" type="text" placeholder="问点什么…" aria-label="你的问题">
+        <button class="btn primary" id="sendBtn" type="submit">发送</button>
+      </form>
+    </div>
+  </section>
+
+  <section>
+    <h2>连不上怎么办</h2>
+    <p style="font-size:15px">按顺序排查：</p>
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>① Ollama 没在跑</h3>
+        <p>浏览器打开 <span class="mono">http://127.0.0.1:11434</span>，看到 “Ollama is running” 才算正常。没有的话，先把 Ollama 打开。</p>
+      </div>
+      <div class="card">
+        <h3>② 报跨域（CORS）错误</h3>
+        <p>给 Ollama 加一个环境变量 <span class="mono">OLLAMA_ORIGINS</span>，值填 <span class="mono">*</span>，然后<strong>退出托盘里的 Ollama 再重新打开</strong>。它只允许本机网页调用，不影响安全。</p>
+      </div>
+      <div class="card">
+        <h3>③ 一个模型都没有</h3>
+        <p>在 cmd 里运行 <span class="mono">ollama list</span> 看看。空的就去下载一个模型。</p>
+      </div>
+      <div class="card">
+        <h3>④ 你是从线上打开的</h3>
+        <p>GitHub Pages 是 https，浏览器禁止 https 页面访问本机 http。必须双击本地文件，或在 site 文件夹里运行 <span class="mono">python -m http.server 8000</span> 再打开。</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>本地工具 · 不上传任何内容</span>
+    <span><a href="/guide/">← 怎么改这个站</a></span>
+  </div>
+</footer>
+
+<!-- 复用全站的主题切换和 h() 小工具 -->
+<script src="../assets/site.js"></script>
+<script>
+/* =========================================================
+   问答台的全部逻辑。核心就三步：
+     1. GET  /api/tags   问 Ollama「你有哪些模型」
+     2. POST /api/chat   把对话历史发过去，它一段一段吐回来（流式）
+     3. 把吐回来的文字追加到气泡里
+   ========================================================= */
+
+var API = 'http://127.0.0.1:11434';
+var history = [];          // 对话历史：[{role:'user',content:'...'}, {role:'assistant',content:'...'}]
+var busy = false;          // 正在等回答时，不让再发第二条
+
+/* ---------- 往对话区加一条气泡，返回气泡元素（方便后面往里追加文字） ---------- */
+function addBubble(who, text) {
+  var bubble = h('div', { class: 'bubble' }, text || '');
+  $('log').appendChild(h('div', { class: 'msg ' + who }, bubble));
+  $('log').scrollTop = $('log').scrollHeight;
+  return bubble;
+}
+
+function setStatus(text, isError) {
+  var box = $('status');
+  box.textContent = text;
+  box.style.borderLeftColor = isError ? 'var(--up)' : 'var(--accent)';
+}
+
+/* ---------- 1. 读模型列表 ---------- */
+function loadModels() {
+  return fetch(API + '/api/tags')
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    })
+    .then(function (data) {
+      var names = (data.models || []).map(function (m) { return m.name; });
+      if (!names.length) {
+        setStatus('Ollama 在跑，但一个模型都没有。先去下载一个模型。', true);
+        return;
+      }
+      var sel = $('model');
+      sel.innerHTML = '';
+      names.forEach(function (n) { sel.appendChild(h('option', { value: n }, n)); });
+      setStatus('已连接。本机有 ' + names.length + ' 个模型，随便问。');
+    })
+    .catch(function (err) {
+      setStatus('连不上本机 Ollama（' + err.message + '）。看下面「连不上怎么办」。', true);
+    });
+}
+
+/* ---------- 2. 发问并流式接收回答 ---------- */
+function send(text) {
+  if (busy) return;
+  busy = true;
+  $('sendBtn').disabled = true;
+
+  addBubble('me', text);
+  history.push({ role: 'user', content: text });
+
+  var messages = [];
+  var sys = $('system').value.trim();
+  if (sys) messages.push({ role: 'system', content: sys });
+  messages = messages.concat(history);
+
+  var bubble = addBubble('bot', '…');
+  var answer = '';
+
+  fetch(API + '/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: $('model').value, messages: messages, stream: true })
+  })
+    .then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.body.getReader();
+    })
+    .then(function (reader) {
+      var decoder = new TextDecoder();
+      var buf = '';
+
+      function pump() {
+        return reader.read().then(function (res) {
+          if (res.done) return;
+          buf += decoder.decode(res.value, { stream: true });
+
+          // Ollama 每次吐一行 JSON（一行一个对象），按换行切开
+          var lines = buf.split('\n');
+          buf = lines.pop();
+          lines.forEach(function (line) {
+            if (!line.trim()) return;
+            var obj = JSON.parse(line);
+            if (obj.message && obj.message.content) {
+              answer += obj.message.content;
+              bubble.textContent = answer;
+              $('log').scrollTop = $('log').scrollHeight;
+            }
+          });
+          return pump();
+        });
+      }
+      return pump();
+    })
+    .then(function () {
+      history.push({ role: 'assistant', content: answer });
+    })
+    .catch(function (err) {
+      bubble.textContent = '出错了：' + err.message + '（多半是 Ollama 没开，或者跨域没放行）';
+      history.pop();   // 这次提问没成功，别留在历史里
+    })
+    .then(function () {
+      busy = false;
+      $('sendBtn').disabled = false;
+      $('q').focus();
+    });
+}
+
+/* ---------- 3. 事件绑定 ---------- */
+$('form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var text = $('q').value.trim();
+  if (!text) return;
+  $('q').value = '';
+  send(text);
+});
+
+$('clearBtn').addEventListener('click', function () {
+  history = [];
+  $('log').innerHTML = '';
+  addBubble('bot', '对话已清空。');
+});
+
+loadModels();
+</script>
+</body>
+</html>
