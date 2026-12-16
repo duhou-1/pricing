@@ -6,6 +6,8 @@
 <title>洞府 · 独后的洞府</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="stylesheet" href="../assets/style.css">
+<!-- OCR 引擎：只在你自己浏览器里跑，图片不会上传。加载失败也不影响手动录入 -->
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js"></script>
 </head>
 <body>
 
@@ -55,6 +57,118 @@
       <span class="tag" id="updatedAt"></span>
       <h1 style="font-size:24px">今天最重要的事</h1>
       <ul id="focus" style="margin-top:14px; padding-left:20px; color:var(--fg-muted)"></ul>
+    </section>
+
+    <!-- ============ 交易复盘 ============ -->
+    <section id="trading">
+      <h2>交易复盘</h2>
+      <p style="font-size:14px">
+        截图<strong>只交给这个页面里的 OCR</strong>，在你自己浏览器里识别完就丢，不上传服务器、不保存图片。
+        识别出的数字<strong>必须对照截图核对</strong>再记——OCR 会认错小数点。
+      </p>
+
+      <div class="card">
+        <h3>累计</h3>
+        <div class="sb-metrics" id="trSummary"></div>
+        <div class="sb-row" style="margin-top:18px">
+          <label for="trCapital">我的总本金（元）</label>
+          <input type="number" id="trCapital" placeholder="例如 2120" step="0.01" class="tr-input">
+        </div>
+        <p class="muted" style="font-size:13px; margin-top:4px">
+          填了才能算「费用占本金多少」。这个数字只存在本机。
+        </p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3>记一笔</h3>
+
+        <label class="field-label" for="trOcr">① 可选：选一张持仓截图，让它帮你填（识别后请核对）</label>
+        <input type="file" id="trOcr" accept="image/*">
+        <p class="sb-msg" id="trOcrMsg"></p>
+        <pre class="tr-raw" id="trOcrRaw" hidden></pre>
+
+        <div class="tr-grid">
+          <div>
+            <label class="field-label" for="trDate">日期</label>
+            <input type="date" id="trDate" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trName">标的</label>
+            <input type="text" id="trName" placeholder="例如 青山纸业" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trSide">方向</label>
+            <select id="trSide" class="tr-input">
+              <option value="buy">买入</option>
+              <option value="sell">卖出</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="trPrice">成交价</label>
+            <input type="number" id="trPrice" step="0.001" placeholder="3.410" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trQty">数量（股）</label>
+            <input type="number" id="trQty" step="100" placeholder="100" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trFee">实际费用（留空则估算）</label>
+            <input type="number" id="trFee" step="0.01" placeholder="交割单上的数字" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trAmount">实际扣款/到账（选填）</label>
+            <input type="number" id="trAmount" step="0.01" placeholder="截图里的「金额」，能反推真实费用" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trLast">现价（选填，记持仓快照）</label>
+            <input type="number" id="trLast" step="0.01" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trPnl">浮动盈亏（选填）</label>
+            <input type="number" id="trPnl" step="0.01" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trWeight">个股仓位 %（选填）</label>
+            <input type="number" id="trWeight" step="0.1" class="tr-input">
+          </div>
+        </div>
+
+        <p class="sb-msg" id="trCostHint"></p>
+
+        <label class="field-label" for="trNote">复盘：为什么买 / 为什么卖 / 哪里错了</label>
+        <textarea class="field" id="trNote" placeholder="这一句最值钱。写清当时的理由，事后才知道自己错在哪。"></textarea>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:12px">
+          <button class="btn primary" id="trAdd" type="button">记一笔</button>
+          <button class="btn" id="trClear" type="button">清空本机记录</button>
+        </div>
+        <p class="sb-msg" id="trMsg"></p>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <h3>费率设置</h3>
+        <p class="muted" style="font-size:13px">
+          国信默认佣金万2.5、单笔最低 5 元。<strong>最低 5 元对小资金是致命的</strong>——346 元的单子，佣金占比 1.45%。
+          有交割单后按真实数字改。
+        </p>
+        <div class="tr-grid">
+          <div>
+            <label class="field-label" for="trFeeRate">佣金费率（万分之几）</label>
+            <input type="number" id="trFeeRate" step="0.1" class="tr-input">
+          </div>
+          <div>
+            <label class="field-label" for="trMinFee">单笔最低佣金（元）</label>
+            <input type="number" id="trMinFee" step="0.1" class="tr-input">
+          </div>
+        </div>
+        <button class="chip" id="trCfgSave" type="button" style="margin-top:10px; cursor:pointer">保存费率</button>
+        <p class="sb-msg" id="trCfgMsg"></p>
+      </div>
+
+      <div style="margin-top:22px">
+        <h3>记录</h3>
+        <div id="trDays"></div>
+      </div>
     </section>
 
     <!-- ============ 关于我（从首页移进来的隐私信息） ============ -->
@@ -150,6 +264,7 @@
 </footer>
 
 <script src="../assets/site.js"></script>
+<script src="trades.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

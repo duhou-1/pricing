@@ -256,6 +256,9 @@ function render() {
 
   // 今日三件事 / 复盘输入框
   initDraft();
+
+  // 交易复盘板块（逻辑在 trades.js）
+  if (window.initTrades) window.initTrades();
 }
 
 function renderTrack(track) {
@@ -329,6 +332,9 @@ function exportPlain() {
   }
 
   copy.updatedAt = new Date().toISOString().slice(0, 10);
+
+  // 交易复盘：把本机记的交易一起带走（图片不会被打包，图片从来不上传）
+  if (window.exportTrades) copy.trades = window.exportTrades();
 
   const blob = new Blob([JSON.stringify(copy, null, 2) + '\n'], { type: 'application/json' });
   const a = document.createElement('a');
