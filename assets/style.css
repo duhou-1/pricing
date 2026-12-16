@@ -477,4 +477,67 @@ textarea.field {
 }
 textarea.field:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
 
+/* ---------- 量化页的回测沙盒 ---------- */
+.sb-row { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; flex-wrap: wrap; }
+.sb-row label { width: 148px; font-size: 14px; color: var(--fg-muted); flex: none; }
+.sb-row label b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+.sb-row input[type="range"] { flex: 1 1 180px; accent-color: var(--accent); cursor: pointer; }
+
+.sb-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.sb-actions .chip, .sb-actions .btn { cursor: pointer; }
+
+#sbCsv {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+  outline: none;
+}
+#sbCsv:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+
+.sb-msg { font-size: 13px; margin: 8px 0 0; color: var(--fg-faint); }
+.sb-msg.warn { color: var(--down); }
+.sb-msg.ok { color: var(--up); }
+
+.sb-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.sb-metric-name { font-size: 12px; color: var(--fg-faint); margin-bottom: 4px; }
+.sb-metric-val { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.sb-chart { width: 100%; height: auto; display: block; margin-top: 18px; cursor: crosshair; }
+.sb-tip {
+  font-size: 13px;
+  color: var(--fg-muted);
+  margin: 8px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.sb-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--fg-faint);
+  margin: 8px 0 0;
+}
+.sb-key { display: inline-block; width: 20px; height: 0; border-top: 2px solid var(--fg-muted); }
+.sb-key.dashed { border-top-style: dashed; border-top-color: var(--fg-faint); margin-left: 12px; }
+.sb-source { font-size: 13px; color: var(--fg-faint); margin: 10px 0 0; }
+
+@media (max-width: 560px) {
+  .sb-row label { width: 100%; }
+}
+
 

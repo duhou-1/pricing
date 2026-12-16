@@ -97,6 +97,11 @@
           <td><span class="pill">别动</span></td>
         </tr>
         <tr>
+          <td class="mono">assets/sandbox.js</td>
+          <td>量化页「回测沙盒」的计算：拖滑块时当场重算双均线，算法和 backtest.py 一致</td>
+          <td><span class="pill wip">小心改</span></td>
+        </tr>
+        <tr>
           <td class="mono">private/app.js</td>
           <td>私人后台的逻辑（解密、渲染、导出）</td>
           <td><span class="pill">别动</span></td>
@@ -359,6 +364,7 @@ git push</div>
     <details class="task">
       <summary>关卡 7 · 亲眼看看手续费有多重要</summary>
       <p class="goal"><strong>目标：</strong>用回测脚本验证「不算手续费和滑点，收益就是假的」。</p>
+      <p class="step">0. 懒得开命令行的话：打开 <span class="mono">/quant/</span> 的回测沙盒，拖几下滑块，再点「把手续费和滑点都设为 0」，看下面那行提示——同样的道理，浏览器里当场就能看到。</p>
       <p class="step">1. 在 <span class="mono">site</span> 文件夹运行：<span class="mono">python tools/backtest.py --selftest --fee 0 --slip 0</span></p>
       <p class="step">2. 再运行：<span class="mono">python tools/backtest.py --selftest --fee 0.0005 --slip 0.001</span></p>
       <p class="step">3. 对比两次的 <span class="mono">roi</span> 和 <span class="mono">trades</span>。交易越频繁，差距越大。</p>

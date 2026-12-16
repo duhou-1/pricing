@@ -42,6 +42,71 @@
     </p>
   </section>
 
+  <!-- ============ 回测沙盒（可交互） ============ -->
+  <section id="sandbox">
+    <h2>回测沙盒</h2>
+    <p class="muted">
+      这一块是活的：拖动下面的滑块，浏览器会当场重算一遍双均线策略。
+      算法和 <span class="mono">tools/backtest.py</span> 完全一样——你在网页上拖出来的结果，
+      用 Python 脚本跑也是同一个数。
+    </p>
+
+    <div class="card">
+      <div class="sb-row">
+        <label for="sbShort">短期均线 <b id="sbShortV">5</b> 天</label>
+        <input type="range" id="sbShort" min="2" max="30" step="1" value="5">
+      </div>
+      <div class="sb-row">
+        <label for="sbLong">长期均线 <b id="sbLongV">20</b> 天</label>
+        <input type="range" id="sbLong" min="5" max="120" step="1" value="20">
+      </div>
+      <div class="sb-row">
+        <label for="sbFee">手续费 <b id="sbFeeV">0.05</b>%</label>
+        <input type="range" id="sbFee" min="0" max="0.3" step="0.01" value="0.05">
+      </div>
+      <div class="sb-row">
+        <label for="sbSlip">滑点 <b id="sbSlipV">0.10</b>%</label>
+        <input type="range" id="sbSlip" min="0" max="0.2" step="0.01" value="0.1">
+      </div>
+
+      <div class="sb-actions">
+        <button type="button" class="chip" id="sbZero">把手续费和滑点都设为 0</button>
+        <button type="button" class="chip" id="sbReset">恢复默认参数</button>
+        <button type="button" class="chip" id="sbCsvToggle">换成自己的行情数据</button>
+      </div>
+
+      <div id="sbCsvBox" hidden>
+        <p class="muted" style="font-size:14px; margin:12px 0 6px">
+          每行一条：<span class="mono">日期, 收盘价</span>（逗号、制表符、分号都行，有表头会自动跳过）。
+          至少 30 行。数据只在你自己的浏览器里解析，不会上传。
+        </p>
+        <textarea id="sbCsv" rows="6" placeholder="2024-01-02, 10.35&#10;2024-01-03, 10.52&#10;2024-01-04, 10.18"></textarea>
+        <div class="sb-actions">
+          <button type="button" class="btn" id="sbCsvApply">用这份数据重算</button>
+          <button type="button" class="chip" id="sbCsvDemo">换回演示数据</button>
+        </div>
+        <p class="sb-msg" id="sbCsvMsg"></p>
+      </div>
+
+      <div class="sb-metrics" id="sbMetrics"></div>
+
+      <div id="sbChart"></div>
+      <p class="sb-tip" id="sbTip" hidden></p>
+      <p class="sb-legend">
+        <span class="sb-key solid"></span>策略净值
+        <span class="sb-key dashed"></span>买入持有（基准）
+      </p>
+
+      <div class="note" id="sbFriction"></div>
+      <p class="sb-source" id="sbSource"></p>
+
+      <div class="sb-actions">
+        <button type="button" class="chip" id="sbCopy">把当前结果复制成 runs 条目</button>
+      </div>
+      <p class="sb-msg" id="sbCopyMsg"></p>
+    </div>
+  </section>
+
   <!-- ============ 回测结果 ============ -->
   <section>
     <h2>回测结果</h2>
@@ -68,6 +133,7 @@
 </footer>
 
 <script src="../assets/site.js"></script>
+<script src="../assets/sandbox.js"></script>
 <script>
 /* 复用首页那两个小工具：loadJSON、h、$（都定义在 assets/site.js 里） */
 
@@ -98,7 +164,7 @@ function renderQuant() {
     if (!runs.length) {
       $('runs').appendChild(h('div', { class: 'empty' },
         h('div', { style: 'font-size:15px; color:var(--fg-muted); margin-bottom:6px' }, '还没有回测结果'),
-        h('div', {}, '框架还在搭。等跑出第一份结果，会把收益曲线和关键指标放上来。')
+        h('div', {}, '用上面的沙盒拖出一组满意的参数，点「复制成 runs 条目」，再贴进 content/quant.json 的 runs 数组里，这里就会长出一条真正的回测记录。')
       ));
       return;
     }
